@@ -570,14 +570,20 @@ def encode_chain(sp, chain, reply):
 def persona():
     if PUBLIC:
         sys.exit("persona は手元のモデル(20mなど)を指定してね")
-    print("スレのURLか .dat ファイルを1行ずつ入れて、空行で終わり")
-    sources = []
+    print("スレ(URLか .dat)とIDを交互に入力。スレを空欄にすると次へ")
+    sources, uid = [], ""            # (スレ, そのスレでのID)
     while src := input("スレ> ").strip():
-        sources.append(src)
-    uid = input("なりきるID> ").strip().removeprefix("ID:")
+        hint = f"(Enterで {uid})" if uid else ""
+        new = input(f"ID{hint}> ").strip().removeprefix("ID:")
+        while not (new or uid):
+            new = input("最初のIDは必要だよ。ID> ").strip().removeprefix("ID:")
+        uid = new or uid
+        sources.append((src, uid))
+    if not sources:
+        sys.exit("スレが入力されてないよ")
     date = day(input("日付で絞る(例 2026/12/26、Enterで指定なし)> "))
     found = []                       # (文脈, 本人のレス)
-    for src in sources:
+    for src, uid in sources:
         try:
             title, posts = read_thread(src)
         except (OSError, ValueError) as e:
